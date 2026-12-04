@@ -3,10 +3,12 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
-    "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "preinstall": "sh -c 'rm -f yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"[info] non-pnpm install: using prebuilt dist folders\" ;; esac'",
+    "build": "node -e \"require('fs').accessSync('artifacts/api-server/dist/index.mjs'); require('fs').accessSync('artifacts/support-connect/dist/public/index.html'); console.log('Prebuilt app found - nothing to build. Developers: pnpm run build:full')\"",
     "typecheck:libs": "tsc --build",
-    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
+    "build:full": "pnpm run typecheck && pnpm -r --if-present run build",
+    "start": "node server.js"
   },
   "private": true,
   "dependencies": {
@@ -23,5 +25,9 @@
       "protobufjs",
       "better-sqlite3"
     ]
+  },
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
   }
 }

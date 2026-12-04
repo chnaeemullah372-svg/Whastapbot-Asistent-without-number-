@@ -53,3 +53,7 @@ Thumbs.db
 ecosystem.config.cjs
 .env
 artifacts/.user-sessions/
+
+# Prebuilt panel is committed so hosts without native build tools can serve it
+!artifacts/support-connect/dist/
+!artifacts/support-connect/dist/**

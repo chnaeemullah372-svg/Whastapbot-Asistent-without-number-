@@ -4118,7 +4118,7 @@ var require_pino = __commonJS({
     function pinoBundlerAbsolutePath(p) {
       try {
         const path = __require("path");
-        const outputDir = "/opt/whatsapp-bot/artifacts/api-server/dist";
+        const outputDir = "/tmp/claude-0/-root/d589d929-e08a-481c-863a-f86618fe8217/scratchpad/repos/Whastapbot-Asistent-without-number-/artifacts/api-server/dist";
         return path.resolve(outputDir, p.replace(/^\.\//, ""));
       } catch (e) {
         const f = new Function("p", "return new URL(p, import.meta.url).pathname");

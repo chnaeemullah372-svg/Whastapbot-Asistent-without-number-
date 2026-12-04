@@ -1,4 +1,8 @@
 import express, { type Express } from "express";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const __dirname_app = path.dirname(fileURLToPath(import.meta.url));
 import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
@@ -29,6 +33,25 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
+
+// ── Single-process hosting (Hostinger / any Node host) ──
+// Serve the prebuilt React panel (artifacts/support-connect/dist/public) from
+// this same Express app, so one Node process = API + website on one PORT.
+// On the VPS the frontend is still served separately; this is a no-op there
+// unless the build folder exists next to the API.
+{
+  const candidates = [
+    process.env.FRONTEND_DIR,
+    path.resolve(process.cwd(), "artifacts/support-connect/dist/public"),
+    path.resolve(__dirname_app, "../../support-connect/dist/public"),
+  ].filter(Boolean) as string[];
+  const webDir = candidates.find((d) => fs.existsSync(path.join(d, "index.html")));
+  if (webDir) {
+    app.use(express.static(webDir, { index: false, maxAge: "1h" }));
+    app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(path.join(webDir, "index.html")));
+    logger.info({ webDir }, "Serving frontend from same process");
+  }
+}
 
 // Only auto-reconnect WA on production. In development both dev and prod
 // share the same phone credentials, causing 440 "Connection Replaced" fights.
